@@ -1,0 +1,62 @@
+name: Build Windows Binary
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-exe:
+    name: Build Windows md++.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run frontend tests
+        run: pnpm test
+
+      - name: Build Windows binary (--no-bundle)
+        run: pnpm tauri build --no-bundle
+
+      - name: Collect md++.exe
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist-bin
+          if [ -f "src-tauri/target/release/md++.exe" ]; then
+            cp "src-tauri/target/release/md++.exe" "dist-bin/md++.exe"
+          elif [ -f "src-tauri/target/release/mdpp.exe" ]; then
+            cp "src-tauri/target/release/mdpp.exe" "dist-bin/md++.exe"
+          else
+            echo "::error::未找到编译生成的 Windows 可执行文件"
+            ls -la src-tauri/target/release/
+            exit 1
+          fi
+          ls -la dist-bin/md++.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdpp-windows-exe
+          path: dist-bin/md++.exe
+          if-no-files-found: error

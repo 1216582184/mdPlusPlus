@@ -7,6 +7,7 @@
  */
 
 import { attachTableScrollbar } from './table-scrollbar';
+import { useTableCopyStore } from '../../stores/tableCopyStore';
 
 /** 与 CSS 中 th/td 的 min-width: 6em（14px 字号 ≈ 84px）保持一致 */
 const MIN_COL_WIDTH = 84;
@@ -42,8 +43,9 @@ export function enhanceTables(container: HTMLElement, docKey = ''): void {
 
     // 横向滚动容器：table 保持真实 table 布局，列宽才可控且不会溢出正文栏。
     // .table-block 只负责把横向滚动条和表格绑在一起（sticky 不越界到下一段内容）。
-    if (!table.closest('.table-block')) {
-      const block = document.createElement('div');
+    let block = table.closest<HTMLElement>('.table-block');
+    if (!block) {
+      block = document.createElement('div');
       block.className = 'table-block';
       table.replaceWith(block);
       const scroll = document.createElement('div');
@@ -51,6 +53,33 @@ export function enhanceTables(container: HTMLElement, docKey = ''): void {
       block.appendChild(scroll);
       scroll.appendChild(table);
       attachTableScrollbar(scroll);
+    }
+
+    // 悬停右上角「复制表格」按钮（固定在 .table-block 右上角，不随宽表横向滚动偏移）
+    if (!block.querySelector(':scope > .table-copy-btn')) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'table-copy-btn';
+      copyBtn.textContent = '复制表格';
+      copyBtn.title = '选择行列并复制为富文本表格';
+      copyBtn.setAttribute('aria-label', '复制表格');
+      let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+      const flashCopied = () => {
+        if (copiedTimer) clearTimeout(copiedTimer);
+        copyBtn.textContent = '已复制';
+        copyBtn.classList.add('copied');
+        copiedTimer = setTimeout(() => {
+          copyBtn.textContent = '复制表格';
+          copyBtn.classList.remove('copied');
+          copiedTimer = null;
+        }, 2000);
+      };
+      copyBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        useTableCopyStore.getState().openModal(table, flashCopied);
+      });
+      block.appendChild(copyBtn);
     }
 
     const key = `${docKey}#${index}`;

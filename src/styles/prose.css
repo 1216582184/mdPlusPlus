@@ -252,7 +252,61 @@
 /* 横向滚动交给外层容器：table 保持真实 table 布局，
    列宽拖拽（table-layout: fixed）才能生效，也不会溢出正文栏。 */
 .md-content .table-block {
-  margin: 22px 0;
+  position: relative;
+  margin: 28px 0 22px;
+}
+
+.md-content .table-copy-btn {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 2px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  cursor: pointer;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast, 150ms) var(--ease-out, ease),
+    color var(--duration-fast, 150ms) var(--ease-out, ease),
+    background var(--duration-fast, 150ms) var(--ease-out, ease),
+    border-color var(--duration-fast, 150ms) var(--ease-out, ease);
+  z-index: 10;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 悬停桥接区：鼠标从表格上移到按钮时保持 .table-block:hover 不中断 */
+.md-content .table-copy-btn::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 0;
+  bottom: -8px;
+}
+
+.md-content .table-block:hover .table-copy-btn,
+.md-content .table-block:focus-within .table-copy-btn,
+.md-content .table-copy-btn:hover,
+.md-content .table-copy-btn.copied {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.md-content .table-copy-btn:hover {
+  color: var(--fg);
+  background: var(--bg);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.md-content .table-copy-btn.copied {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .md-content .table-block .table-scroll {

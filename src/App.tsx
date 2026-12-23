@@ -14,6 +14,7 @@ import { AboutModal } from './components/AboutModal/AboutModal';
 import { UpdateDialog } from './components/UpdateDialog/UpdateDialog';
 import { ThemeManager } from './components/ThemeManager/ThemeManager';
 import { TabAutoCloseModal } from './components/TabAutoCloseModal/TabAutoCloseModal';
+import { TableCopyModal } from './components/TableCopyModal/TableCopyModal';
 import { useTabsStore } from './stores/tabsStore';
 import { useEditStore } from './stores/editStore';
 import { useZenStore } from './stores/zenStore';
@@ -39,7 +40,8 @@ import { DiscardConfirmDialog } from './components/ui/DiscardConfirmDialog';
 import { exportDocument, type ExportFormat } from './features/export/export';
 import { isMac } from './utils/platform';
 
-const COPY_CHROME_SELECTOR = '.code-block-copy, .code-block-lang, .line-numbers';
+const COPY_CHROME_SELECTOR =
+  '.code-block-copy, .code-block-lang, .line-numbers, .table-copy-btn, .table-col-resizer, .table-hscroll';
 
 function shortcutMod(): string {
   return isMac() ? '⌘' : 'Ctrl';
@@ -306,6 +308,7 @@ export default function App() {
         open={tabAutoCloseOpen}
         onClose={() => setTabAutoCloseOpen(false)}
       />
+      <TableCopyModal />
       <UpdateDialog />
     </div>
   );

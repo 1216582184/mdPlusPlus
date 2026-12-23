@@ -350,7 +350,9 @@ body.md-content {
 body.md-content .back-to-top,
 body.md-content .word-count-badge,
 body.md-content .code-block-copy,
-body.md-content .code-block-lang {
+body.md-content .code-block-lang,
+body.md-content .table-copy-btn,
+body.md-content .table-col-resizer {
   display: none;
 }
 
@@ -422,7 +424,9 @@ const PRINT_CSS = `
       padding: 0;
     }
     .table-scroll { overflow: visible; }
-    .table-hscroll { display: none; }
+    .table-hscroll,
+    .table-copy-btn,
+    .table-col-resizer { display: none; }
     .md-tabs-nav { display: none; }
     .md-tab-content { display: block !important; }
     pre, .code-block-wrapper, table, .mermaid, blockquote, .github-alert, .md-container {

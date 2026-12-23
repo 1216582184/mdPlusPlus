@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { enhanceTables, resetSavedTableWidths } from './table-resize';
+import {
+  resetTableCopyStoreForTests,
+  useTableCopyStore,
+} from '../../stores/tableCopyStore';
 
 function renderTable(widths: number[]) {
   document.body.innerHTML = `<div class="md-content"><table><thead><tr>${widths
@@ -27,6 +31,7 @@ function pointer(type: string, clientX: number) {
 describe('enhanceTables', () => {
   beforeEach(() => {
     resetSavedTableWidths();
+    resetTableCopyStoreForTests();
     document.body.className = '';
   });
 
@@ -89,5 +94,21 @@ describe('enhanceTables', () => {
     );
     expect(table.style.tableLayout).toBe('');
     expect(table.style.width).toBe('');
+  });
+
+  it('注入「复制表格」按钮（幂等），点击后打开复制确认弹窗', () => {
+    const { container } = renderTable([100, 80]);
+    enhanceTables(container, 'tab-copy');
+    enhanceTables(container, 'tab-copy');
+
+    const buttons = container.querySelectorAll<HTMLButtonElement>('.table-copy-btn');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent).toBe('复制表格');
+
+    buttons[0].click();
+    const state = useTableCopyStore.getState();
+    expect(state.open).toBe(true);
+    expect(state.tableData?.rowCount).toBe(2);
+    expect(state.tableData?.colCount).toBe(2);
   });
 });
